@@ -905,3 +905,19 @@ a.proj-card {
     gap: 1rem;
   }
 }
+
+.screenshot.has-img {
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: auto;
+}
+
+.screenshot.has-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.screenshot-grid .screenshot.has-img:only-child {
+  grid-column: 1 / -1;
+}

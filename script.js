@@ -5,22 +5,22 @@ const translations = {
     nav_projects: "Mes projets",
     nav_contact: "Contact",
     nav_cv: "Telecharger CV",
-    hero_tag: "BUT Reseaux & Telecoms - Annee 1",
+    hero_tag: "BUT Réseaux & Télécoms - Cybersécurité - Année 2",
     hero_sub: "Etudiant en Reseaux & Telecoms a l'IUT de Colmar. Passionne par la cybersécurité, l'administration réseau et le droit numérique.",
     hero_btn1: "Voir mes projets",
     hero_btn2: "Me contacter",
     stat1: "Projets SAE",
     stat2: "Annee d'etudes",
-    stat3: "Semestres BUT1",
+    stat3: "Semestre en cours",
     about_title: "A propos de <span>moi</span>",
     about_sub: "Un apercu de mon profil et des technologies que j'utilise.",
     ab1: "Profil",
-    ab1b: "Etudiant en première année de BUT Réseaux & Télécommunications. J'aime comprendre comment les systèmes communiquent, monter des infrastructures serveur et connaitre les droits numeriques.",
+    ab1b: "Etudiant en deuxième année de BUT Réseaux & Télécommunications, parcours Cybersécurité. J'aime comprendre comment les systèmes communiquent, monter des infrastructures serveur et connaitre les droits numeriques.",
     ab2: "Formation",
     ab2b: "BUT Réseaux & Télécommunications - IUT de Colmar<br>Baccalaureat Technologique STI2D avec specialites SIN.",
     ab3: "Competences techniques",
     proj_title: "Mes <span>projets</span>",
-    proj_sub: "Projets SAE de BUT1 Reseaux & Telecoms. Clique sur un projet pour voir les details.",
+    proj_sub: "Projets SAE de BUT1 et BUT2 Réseaux & Télécoms. Clique sur un projet pour voir les détails.",
     back_btn: "Retour aux projets",
     desc_title: "Description du projet",
     screenshots_title: "Captures & preuves",
@@ -49,22 +49,22 @@ const translations = {
     nav_projects: "My projects",
     nav_contact: "Contact",
     nav_cv: "Download CV",
-    hero_tag: "BUT Networks & Telecoms - Year 1",
+    hero_tag: "BUT Networks & Telecoms - Cybersecurity - Year 2",
     hero_sub: "Student in Networks & Telecoms at IUT Colmar. Passionate about cybersecurity, network administration and digital law.",
     hero_btn1: "See my projects",
     hero_btn2: "Get in touch",
     stat1: "SAE projects",
     stat2: "Degree year",
-    stat3: "BUT1 semesters",
+    stat3: "Current semester",
     about_title: "About <span>me</span>",
     about_sub: "A quick overview of who I am and what I work with.",
     ab1: "Profile",
-    ab1b: "First-year student in the BUT Networks & Telecoms programme. I enjoy understanding how systems communicate, building server infrastructure and learning about digital rights.",
+    ab1b: "Second-year student in the BUT Networks & Telecoms programme, Cybersecurity pathway. I enjoy understanding how systems communicate, building server infrastructure and learning about digital rights.",
     ab2: "Education",
     ab2b: "BUT Networks & Telecommunications - IUT Colmar<br>Baccalaureate STI2D with SIN specialisation.",
     ab3: "Technical skills",
     proj_title: "My <span>projects</span>",
-    proj_sub: "SAE assignments from BUT1 Networks & Telecoms. Click a project to see the full details.",
+    proj_sub: "SAE assignments from BUT1 and BUT2 Networks & Telecoms. Click a project to see the full details.",
     back_btn: "Back to projects",
     desc_title: "Project description",
     screenshots_title: "Screenshots & proofs",
@@ -181,13 +181,16 @@ function renderDocs(project) {
     return;
   }
 
-  docsContainer.innerHTML = project.docs.map((doc) => `
-    <a class="pdf-btn" href="${doc.file}" target="_blank" rel="noreferrer" download aria-label="${doc.name}">
-      <span class="pdf-icon"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></span>
+  docsContainer.innerHTML = project.docs.map((doc) => {
+    const external = /^https?:/.test(doc.file);
+    return `
+    <a class="pdf-btn" href="${doc.file}" target="_blank" rel="noreferrer" ${external ? "" : "download"} aria-label="${doc.name}">
+      <span class="pdf-icon"><i class="${doc.icon || "ti ti-file-type-pdf"}" aria-hidden="true"></i></span>
       <span><strong>${doc.name}</strong><span class="pdf-size">${doc.type}</span></span>
-      <i class="ti ti-download pdf-download-icon" aria-hidden="true"></i>
+      <i class="ti ${external ? "ti-external-link" : "ti-download"} pdf-download-icon" aria-hidden="true"></i>
     </a>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function renderSkillDetail(skill) {
@@ -237,9 +240,13 @@ function renderSaePage(projectId) {
 
   const screenshots = document.getElementById("d-screenshots");
   if (screenshots) {
-    screenshots.innerHTML = project.screenshots.map((name) => `
+    screenshots.innerHTML = project.screenshots.map((shot) => typeof shot === "string" ? `
       <div class="screenshot">
-        <span><i class="ti ti-photo" aria-hidden="true"></i>${name}</span>
+        <span><i class="ti ti-photo" aria-hidden="true"></i>${shot}</span>
+      </div>
+    ` : `
+      <div class="screenshot has-img">
+        <img src="${shot.src}" alt="${shot.name}" loading="lazy">
       </div>
     `).join("");
   }

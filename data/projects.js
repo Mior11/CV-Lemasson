@@ -164,6 +164,36 @@ const projects = [
     docs: [
       { name: "CV LEMASSON Ewan", file: "../assets/docs/CV LEMASSON Ewan.pdf", type: "PDF" }
     ]
+  },
+  {
+    id: "sae302",
+    badge: "SAE 3.02",
+    title: "Carrefour connecte",
+    short: "Maquette d'un carrefour connecte (PyQt6, sockets TCP, MariaDB) qui donne la priorite a un vehicule d'urgence en V2I / V2V.",
+    icon: "ti ti-traffic-lights",
+    theme: "net",
+    tags: ["Python", "PyQt6", "Sockets", "MariaDB", "V2I / V2V"],
+    description: "Projet en equipe de 2 (groupe A113, avec Nail-Omar Benchekchou) : une maquette de carrefour connecte qui donne la priorite a un vehicule d'urgence (ambulance, pompiers, police). L'interface PyQt6 simule un carrefour a 4 voies a feux ou un rond-point ; le vehicule d'urgence envoie sa demande de priorite au serveur (V2I) par sockets TCP bruts, en trames JSON. Le serveur l'enregistre dans une base MariaDB (repli SQLite), ordonne le passage au vert de sa voie seule, puis le carrefour reprend son cycle normal. Les autres vehicules detectent aussi l'urgence et lui cedent le passage sans appui sur le bouton (V2V). Le projet se deploie en une commande sur 1, 2 ou 3 machines (PC + VM serveur + VM base), sans mot de passe dans le depot, et la journalisation ne perd aucun evenement en cas de coupure du serveur, du reseau ou de la base (41 tests automatises). Certaines fonctions prevues n'ont pas ete terminees (pietons, piste cyclable, plusieurs carrefours) : le bilan de projet en fait le point. L'usage de l'IA est detaille dans l'IA-graphie.",
+    screenshots: [
+      { name: "Simulation du carrefour a 4 voies", src: "../assets/img/sae302-simulation.png" }
+    ],
+    schema: ["IHM PyQt6", "Serveur TCP (select)", "Base MariaDB"],
+    code: "def _on_priority_request(self, ctx, msg):\n    approach = str(msg.get(\"approach\", \"?\"))[:20]\n    # La décision de priorité ne dépend PAS de la base :\n    # on répond d'abord, on journalise ensuite.\n    grant = {\"type\": \"priority_grant\", \"approach\": approach, \"rid\": msg.get(\"rid\")}\n    try:\n        id_p = self.db.add_priority(st.id_session, ..., approach, \"accordée\", ...)\n    except Exception:\n        log.exception(\"Journalisation de la demande de priorité impossible\")\n    self._send(ctx, grant)\n    for other in self.clients.values():  # diffusion V2V aux autres postes\n        if other is not ctx and other.authenticated:\n            self._send(other, {\"type\": \"v2v_alert\", \"vehicle\": vehicle, \"approach\": approach})",
+    skills: [
+      "Programmation Python",
+      "Programmation reseau (sockets)",
+      "Interface graphique PyQt6",
+      "Communication V2I / V2V",
+      "Base de donnees MariaDB",
+      "Deploiement",
+      "Tests",
+      "Travail en equipe"
+    ],
+    docs: [
+      { name: "Bilan de projet SAE 3.02", file: "../assets/docs/SAE302-Bilan_Projet.pdf", type: "PDF" },
+      { name: "IA-graphie SAE 3.02", file: "../assets/docs/SAE302-IAGraphie.pdf", type: "PDF" },
+      { name: "Depot GitHub du projet", file: "https://github.com/Nail067/SAE3.02-R3.09-Groupe-A113", type: "GitHub", icon: "ti ti-brand-github" }
+    ]
   }
 ];
 
@@ -287,5 +317,25 @@ const skillDescriptions = {
   "Interpretation": {
     category: "Analyse",
     explanation: "Expliquer un phenomene technique a partir d'observations."
+  },
+  "Programmation Python": {
+    category: "Développement",
+    explanation: "Concevoir une application complète en Python avec des classes et une architecture claire."
+  },
+  "Programmation reseau (sockets)": {
+    category: "Réseau",
+    explanation: "Faire communiquer un client et un serveur avec des sockets TCP, des threads et la gestion des exceptions."
+  },
+  "Interface graphique PyQt6": {
+    category: "Développement",
+    explanation: "Créer une interface graphique réactive avec PyQt6, en passant par les Signals/Slots pour mettre à jour l'écran."
+  },
+  "Communication V2I / V2V": {
+    category: "Réseau",
+    explanation: "Échanger des informations entre véhicules (V2V) et entre un véhicule et l'infrastructure (V2I)."
+  },
+  "Base de donnees MariaDB": {
+    category: "Données",
+    explanation: "Concevoir un schéma relationnel (5 tables et une vue) et y journaliser les événements d'une application depuis un serveur."
   }
 };
